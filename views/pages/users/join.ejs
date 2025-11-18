@@ -1,0 +1,60 @@
+<div class="row my-5 justify-content-center">
+    <div class="col-8 col-md-6 col-lg-4">
+        <h3 class="text-center mb-5">회원가입</h3>
+        <form id="join" name="frm" method="post">
+            <div class="input-group my-2">
+                <div class="input-group-text">이 메 일</div>
+                <input class="form-control" id="email" name="email" value="tomato@hot.com" />
+            </div>
+            <div class="input-group">
+                <div class="input-group-text">비밀번호</div>
+                <input class="form-control"
+                id = "password"
+                name="password" 
+                type="password"
+                value="12345678" />
+            </div>
+            <div class="my-3">
+                <button class="btn btn-success w-100">회원가입</button>
+            </div>
+            <div class="text-end mt-3"><a href="/login">로그인</a></div>
+        </form>
+    </div>
+</div>
+
+<script type="module">
+    import { getAuth, createUserWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js'
+    //insert here
+    import { app } from '/javascripts/firebase.js'
+    const auth = getAuth(app) //firebase.js에서 땡겨오는 app, ESM에서 import함
+    console.log(auth);
+    const join = document.querySelector("#join")
+
+    //회원가입 버튼을 눌렀을 때 실행됩니다.
+    //<button>에 type이 없으면 디폴트가 submit이므로 굳이 클릭 이벤트로 처리하지 않아도 서버로 전송이 됩니다.
+    //<input type="button"> -> onclick 
+    //submit 이슈가 있어서 서버로 전송 후에 새로고침이 발동합니다. -이벤트 전이가 일어나서...
+    //event.preventDefault() 반드시 호출하여 이벤트 전이를 막을 것
+
+    join.addEventListener('submit', function (event) {
+        event.preventDefault()
+        console.log('회원가입호출성공');
+        // const u_auth = document.querySelector("#email").HTMLElements
+        const u_email = document.querySelector("#email").value
+        const u_pw = document.querySelector("#password").value
+        console.log(`u_email:${u_email}, u_pw:${u_pw}`);
+        createUserWithEmailAndPassword(auth,u_email,u_pw) //null값 이메일, 패스워드시 400 Bad Req뜸
+        .then((response)=>{
+            //회원가입에 성공하면 함수에 파라미터에 인증객체와 이메일과 비번을 비교해서 
+            //일치하면(파이어베이스가)내가 응답으로 메세지를 주입(@param-response)해 줄 것을 약속할게(promise)-콜백함수
+            console.log(response);
+            //회원가입에 성공하면 어디로 가면 될까요? - 로그인 - 로그인 후 - 홈 or 마이페이지
+            // location.href = "/login"
+        })//end of createUserWithEmailAndPassword
+        .catch((error)=>{//에러가 발생하면 그 때 실행됨(에러: 트라이 캐치문, 에러용 템플릿 만들어두면 좋음)
+            const errorCode = error.code
+            const errorMessage = error.message
+            console.log(`${error.code}:${error.message}`); //에러코드 검색시 해결방법 찾기 가능
+        })
+    });//회원가입 이벤트 처리 끝 end of submit
+</script>
